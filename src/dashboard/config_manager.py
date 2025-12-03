@@ -187,19 +187,35 @@ class ConfigManager:
 
         # Validate obstacles
         for obs in field['obstacles']:
-            required_obs_keys = ['x', 'y', 'width', 'height']
-            if not all(key in obs for key in required_obs_keys):
-                return False
+            # Check if it's a polygon or rectangle
+            if obs.get('type') == 'polygon':
+                # Validate polygon
+                if 'points' not in obs:
+                    return False
+                if len(obs['points']) < 3:
+                    return False
+                # Check all points are within bounds
+                for point in obs['points']:
+                    if len(point) != 2:
+                        return False
+                    x, y = point
+                    if x < 0 or y < 0 or x > field['width'] or y > field['height']:
+                        return False
+            else:
+                # Validate rectangle
+                required_obs_keys = ['x', 'y', 'width', 'height']
+                if not all(key in obs for key in required_obs_keys):
+                    return False
 
-            # Check within bounds
-            if obs['x'] < 0 or obs['y'] < 0:
-                return False
-            if obs['x'] + obs['width'] > field['width']:
-                return False
-            if obs['y'] + obs['height'] > field['height']:
-                return False
-            if obs['width'] <= 0 or obs['height'] <= 0:
-                return False
+                # Check within bounds
+                if obs['x'] < 0 or obs['y'] < 0:
+                    return False
+                if obs['x'] + obs['width'] > field['width']:
+                    return False
+                if obs['y'] + obs['height'] > field['height']:
+                    return False
+                if obs['width'] <= 0 or obs['height'] <= 0:
+                    return False
 
         # Validate parameters
         params = config['parameters']

@@ -1,6 +1,6 @@
 {
   "name": "Small Field Demo",
-  "description": "Quick demo with 3 obstacles - fast execution",
+  "description": "Quick demo with 3 obstacles + 1 triangle - fast execution",
   "field": {
     "width": 60,
     "height": 50,

@@ -437,7 +437,7 @@ def animate_path_execution(
     blocks,
     path_plan,
     output_file='path_animation.gif',
-    fps=30,
+    fps=15,
     speed_multiplier=1.0,
     figsize=(16, 10)
 ):

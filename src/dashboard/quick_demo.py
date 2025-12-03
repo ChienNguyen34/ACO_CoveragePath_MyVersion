@@ -9,7 +9,7 @@ from pathlib import Path
 import time
 from typing import Dict
 
-from ..data import FieldParameters, create_field_with_rectangular_obstacles
+from ..data import FieldParameters, create_field_with_rectangular_obstacles, create_rectangular_field
 from ..decomposition import boustrophedon_decomposition, merge_blocks_by_criteria
 from ..geometry import generate_field_headland, generate_parallel_tracks
 from ..obstacles.classifier import classify_all_obstacles, get_type_b_obstacles, get_type_d_obstacles
@@ -41,13 +41,21 @@ def run_complete_pipeline(config: ScenarioConfig) -> Dict:
 
     try:
         # Stage 1: Field Setup
-        field = create_field_with_rectangular_obstacles(
-            field_width=config.field_config['width'],
-            field_height=config.field_config['height'],
-            obstacle_specs=[
-                (obs['x'], obs['y'], obs['width'], obs['height'])
-                for obs in config.field_config['obstacles']
-            ],
+        # Parse obstacles (both rectangles and polygons)
+        obstacles = []
+        for obs in config.field_config['obstacles']:
+            if obs.get('type') == 'polygon':
+                # Polygon obstacle
+                obstacles.append(obs['points'])
+            else:
+                # Rectangle obstacle
+                x, y, w, h = obs['x'], obs['y'], obs['width'], obs['height']
+                obstacles.append([(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
+        
+        field = create_rectangular_field(
+            width=config.field_config['width'],
+            height=config.field_config['height'],
+            obstacles=obstacles,
             name=config.name
         )
 
@@ -441,7 +449,13 @@ def render_quick_demo_tab():
         st.subheader("🎨 Visualizations")
 
         # Images in tabs
-        tab1, tab2, tab3 = st.tabs(["Field Decomposition", "Coverage Path", "ACO Convergence"])
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
+            "Field Decomposition", 
+            "Coverage Path", 
+            "ACO Convergence",
+            "🎬 Path Animation",
+            "🔥 Pheromone Evolution"
+        ])
 
         with tab1:
             st.image(str(st.session_state.demo_results['images']['decomposition']))
@@ -451,6 +465,14 @@ def render_quick_demo_tab():
 
         with tab3:
             st.image(str(st.session_state.demo_results['images']['convergence']))
+        
+        with tab4:
+            st.markdown("**Coverage Path Execution**")
+            st.image(str(st.session_state.demo_results['animations']['path']))
+        
+        with tab5:
+            st.markdown("**Pheromone Trail Evolution**")
+            st.image(str(st.session_state.demo_results['animations']['pheromone']))
 
         # Download section
         st.markdown("---")
